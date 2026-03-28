@@ -591,16 +591,24 @@
     async function checkoutOrder() {
         const name = document.getElementById('cust-name').value.trim();
         const phone = document.getElementById('cust-phone').value.trim();
+
         if(!name || phone.length < 10) return alert("Fill Name & Mobile.");
 
         const grandTotal = document.getElementById('cart-grand-total').innerText;
-        let orderSummary = "";
-        for (let k in cart) { if(cart[k].qty > 0) orderSummary += `${k}(x${cart[k].qty}), `; }
 
+        let orderSummary = "";
+        for (let k in cart) {
+            if(cart[k].qty > 0) {
+                orderSummary += `${k}(x${cart[k].qty}), `;
+            }
+        }
+
+        // ✅ FIXED PAYLOAD (matches Apps Script)
         const payload = {
             hotel: "Raghavendra Vaibhav",
-            customerName: name, phone: phone,
-            order: orderSummary.slice(0, -2),
+            name: name,
+            phone: phone,
+            items: orderSummary.slice(0, -2),
             total: "₹" + grandTotal,
             location: userLocationURL
         };
@@ -610,11 +618,18 @@
         btn.disabled = true;
 
         try {
-            await fetch(SCRIPT_URL, { method: 'POST', mode: 'no-cors', body: JSON.stringify(payload) });
+            // ✅ FIXED FETCH (no no-cors)
+            await fetch(SCRIPT_URL, {
+                method: 'POST',
+                body: JSON.stringify(payload)
+            });
+
             document.getElementById('success-screen').style.display = 'flex';
+
         } catch (e) {
             alert("Error. Try again.");
-            btn.disabled = false; btn.innerText = "Confirm Order";
+            btn.disabled = false;
+            btn.innerText = "Confirm Order";
         }
     }
 </script>
