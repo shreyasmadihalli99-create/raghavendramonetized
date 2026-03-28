@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hotel Raghavendra Vaibhav - Menu</title>
+    <style>
+        :root {
+            --primary: #d32f2f;
+            --accent: #ff9800;
+            --bg: #fffbf5;
+            --text: #333;
+            --white: #ffffff;
+            --gray: #f4f4f4;
+            --danger: #e74c3c;
+            --success: #27ae60;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden;
+        }
+
+        /* --- SECRET ADMIN STYLES --- */
+        #admin-star {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 9999;
+            font-size: 24px;
+            cursor: pointer;
+            opacity: 0.15; /* Nearly invisible to customers */
+            background: white;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        #admin-panel {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: white;
+            z-index: 10000;
+            padding: 20px;
+            overflow-y: auto;
+        }
+
+        .admin-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid var(--primary);
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+        }
+
+        .admin-item-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .status-btn {
+            padding: 8px 15px;
+            border: none;
+            border-radius: 5px;
+            font-weight: bold;
+            font-size: 12px;
+            cursor: pointer;
+            min-width: 70px;
+        }
+
+        .btn-on { background: var(--success); color: white; }
+        .btn-off { background: var(--danger); color: white; }
+        /* -------------------------- */
+
+        /* SUCCESS SCREEN */
+        #success-screen {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: var(--white);
+            z-index: 9999;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 20px;
+        }
+
+        #hero-page {
+            height: 100vh;
+            width: 100%;
+            background: linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.5)), 
+                        url('https://images.unsplash.com/photo-1668236543090-82eba5ee5976?auto=format&fit=crop&w=1500&q=80');
+            background-size: cover;
+            background-position: 80% center;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            color: white;
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 3000;
+            transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        #hero-page.hidden { transform: translateY(-100%); }
+
+        .explore-btn {
+            margin-top: 25px;
+            background: var(--accent);
+            color: white;
+            padding: 15px 40px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            text-transform: uppercase;
+            box-shadow: 0 4px 15px rgba(255, 152, 0, 0.4);
+        }
+
+        #menu-page {
+            display: none;
+            max-width: 900px;
+            margin: 0 auto;
+            padding-bottom: 450px; 
+        }
+
+        .tabs-container {
+            position: sticky;
+            top: 0;
+            background: var(--white);
+            display: flex;
+            overflow-x: auto;
+            padding: 15px;
+            gap: 10px;
+            z-index: 1000;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            scrollbar-width: none;
+        }
+        .tabs-container::-webkit-scrollbar { display: none; }
+
+        .tab-btn {
+            background: var(--gray);
+            border: none;
+            padding: 10px 20px;
+            border-radius: 25px;
+            white-space: nowrap;
+            cursor: pointer;
+            font-weight: 600;
+            transition: 0.3s;
+        }
+        .tab-btn.active {
+            background: var(--primary);
+            color: var(--white);
+        }
+
+        .category-img-wrapper {
+            padding: 15px;
+            text-align: center;
+        }
+        
+        .category-banner {
+            width: 100%;
+            height: 220px;
+            object-fit: cover;
+            border-radius: 15px;
+            background-color: #eee;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .menu-section { padding: 0 15px; }
+        .category-header {
+            color: var(--primary);
+            border-bottom: 2px solid var(--accent);
+            padding-bottom: 5px;
+            margin-bottom: 15px;
+            font-size: 1.4rem;
+        }
+
+        .menu-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--white);
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 12px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+
+        .item-name { font-weight: 700; flex: 2; font-size: 0.95rem; }
+        .price-align { font-weight: bold; color: var(--primary); margin-right: 15px; }
+
+        .qty-box {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: var(--gray);
+            padding: 5px 8px;
+            border-radius: 20px;
+        }
+        .qty-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .cart-popup {
+            position: fixed;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%) translateY(100%);
+            width: 100%;
+            max-width: 500px;
+            background: var(--white);
+            box-shadow: 0 -5px 25px rgba(0,0,0,0.2);
+            border-top-left-radius: 25px;
+            border-top-right-radius: 25px;
+            padding: 20px;
+            transition: transform 0.4s ease;
+            z-index: 4000;
+            box-sizing: border-box;
+        }
+        .cart-popup.active { transform: translateX(-50%) translateY(0); }
+
+        .delivery-input {
+            width: 100%; padding: 12px; margin-bottom: 10px; 
+            border: 1.5px solid #eee; border-radius: 10px;
+            font-size: 1rem; box-sizing: border-box; outline: none;
+        }
+
+        .loc-btn {
+            background: #2196F3; color: white; border: none; padding: 12px;
+            width: 100%; border-radius: 10px; font-weight: bold; cursor: pointer; margin-bottom: 15px;
+        }
+
+        .checkout-btn {
+            background: #2e7d32;
+            color: white;
+            border: none;
+            padding: 15px;
+            width: 100%;
+            border-radius: 12px;
+            font-weight: bold;
+            font-size: 1.1rem;
+            cursor: pointer;
+            display: none;
+            text-transform: uppercase;
+        }
+
+        .fee-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.9rem;
+            color: #666;
+            margin-top: 4px;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="admin-star" onclick="checkAdmin()">★</div>
+
+    <div id="admin-panel">
+        <div class="admin-header">
+            <h2 style="margin:0; color:var(--primary)">Vaibhav Inventory</h2>
+            <button onclick="closeAdmin()" style="padding:10px; border-radius:8px; border:none; background:#333; color:white;">EXIT</button>
+        </div>
+        <p style="font-size:0.85rem; color:#777;">Turn items OFF to hide them from your customers.</p>
+        <div id="admin-controls-list"></div>
+    </div>
+
+    <div id="success-screen">
+        <h1 style="color: #2e7d32; font-size: 2.5rem;">✔</h1>
+        <h2 style="color: var(--text);">Order Successfully Applied!</h2>
+        <p>Your order for Raghavendra Vaibhav is being prepared.</p>
+        <button class="explore-btn" onclick="location.reload()">Back to Menu</button>
+    </div>
+
+    <section id="hero-page">
+        <h1 style="font-size: 2.5rem; margin-bottom: 0;">Hotel Raghavendra Vaibhav</h1>
+        <p style="font-size: 1.2rem; margin-top: 10px;">Authentic Udupi Taste</p>
+        <button class="explore-btn" onclick="openMenu()">Explore Menu</button>
+    </section>
+
+    <main id="menu-page">
+        <div class="tabs-container" id="tabs"></div>
+
+        <div class="category-img-wrapper">
+            <img id="category-image" class="category-banner" src="" alt="Category Banner">
+        </div>
+
+        <div class="menu-section">
+            <h2 id="current-category-name" class="category-header"></h2>
+            <div id="menu-items-container"></div>
+        </div>
+
+        <div class="cart-popup" id="cart-popup">
+            <div style="font-weight:bold; border-bottom:1px solid #ddd; padding-bottom:10px; margin-bottom: 10px;">Delivery Details</div>
+            
+            <input type="text" id="cust-name" class="delivery-input" placeholder="Full Name (Letters Only)" 
+                   oninput="this.value = this.value.replace(/[^a-zA-Z\s]/g, '')">
+            
+            <input type="tel" id="cust-phone" class="delivery-input" placeholder="10-Digit Mobile Number" 
+                   maxlength="10" oninput="this.value = this.value.replace(/[^0-9]/g, '')">
+
+            <button class="loc-btn" id="loc-btn" onclick="getLocation()">📍 Share Live Location (Required)</button>
+
+            <div id="cart-items-container" style="max-height: 15vh; overflow-y: auto; margin-bottom: 10px;"></div>
+            
+            <div id="fees-container" style="border-top: 1px dashed #ccc; padding-top: 10px; margin-bottom: 10px;">
+                <div class="fee-row"><span>Convenience Fee</span><span>₹5</span></div>
+                <div class="fee-row"><span>Delivery Charge</span><span>₹10</span></div>
+            </div>
+
+            <div style="display:flex; justify-content:space-between; font-weight:bold; color:var(--primary); font-size:1.3rem; margin-bottom: 10px;">
+                <span>Total Amount</span>
+                <span>₹<span id="cart-grand-total">0</span></span>
+            </div>
+            
+            <button id="confirm-btn" class="checkout-btn" onclick="checkoutOrder()">Confirm Order</button>
+        </div>
+    </main>
+
+<script>
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbw7M_w1qVJ70rd4WKJZqJ1KfT37HzfxsY_rdsxpk4XxG4Hgc4hZRQ0faMpNoHZv8JZO/exec";
+    let userLocationURL = "";
+    let cart = {};
+    const CONVENIENCE_FEE = 5;
+    const DELIVERY_CHARGE = 10;
+
+    // Load disabled items from memory
+    let disabledItems = JSON.parse(localStorage.getItem('vaibhav_disabled')) || {};
+
+    const menu = {
+        "Drinks & Breakfast": [
+            {id: "v1", name: "Tea", price: 15}, {id: "v2", name: "Coffee", price: 25}, {id: "v3", name: "KT", price: 25},
+            {id: "v4", name: "Bournvita", price: 25}, {id: "v5", name: "Milk", price: 20}, {id: "v6", name: "Majjige", price: 25},
+            {id: "v7", name: "Uppitu (Upma)", price: 25}, {id: "v8", name: "Kesari Bath (Sheera)", price: 25},
+            {id: "v9", name: "Idli", price: 35}, {id: "v10", name: "Vada", price: 50}, {id: "v11", name: "Idli Vada", price: 60},
+            {id: "v12", name: "Rava Idli (Single)", price: 30}, {id: "v13", name: "Rava Idli (Full)", price: 50},
+            {id: "v14", name: "Puri (Single)", price: 35}, {id: "v15", name: "Puri (Full)", price: 60},
+            {id: "v16", name: "Palav (Single)", price: 35}, {id: "v17", name: "Palav (Full)", price: 55},
+            {id: "v18", name: "Masala Dosa", price: 60}, {id: "v19", name: "Cut Masala", price: 65}, {id: "v20", name: "Plain Dosa", price: 50},
+            {id: "v21", name: "Set Dosa (Single)", price: 40}, {id: "v22", name: "Set Dosa (Full)", price: 60},
+            {id: "v23", name: "Sada Dosa (Single)", price: 35}, {id: "v24", name: "Sada Dosa (Full)", price: 55},
+            {id: "v25", name: "Uttappa", price: 60}, {id: "v26", name: "Cut Uttappa", price: 65}, {id: "v27", name: "Tomato Omelet", price: 60},
+            {id: "v28", name: "Spl Dosa", price: 80}, {id: "v29", name: "Shavige Uppit", price: 30},
+            {id: "v30", name: "Bajji / Pakoda (Single)", price: 20}, {id: "v31", name: "Bajji / Pakoda (Full)", price: 35},
+            {id: "v32", name: "Gulab Jamoon (Single)", price: 20}, {id: "v33", name: "Gulab Jamoon (Full)", price: 50},
+            {id: "v34", name: "Pav Bhaji", price: 50}, {id: "v35", name: "Misal Pav", price: 50}, {id: "v36", name: "Aloo Bonda", price: 35},
+            {id: "v37", name: "Rice Samber", price: 50}
+        ],
+        "Soups & Starters": [
+            {id: "s1", name: "Tomato Soup", price: 80}, {id: "s2", name: "Veg Manchow Soup", price: 100},
+            {id: "s3", name: "Veg Hot & Sour Soup", price: 90}, {id: "s4", name: "Veg Clear Soup", price: 90},
+            {id: "s5", name: "Green Salad", price: 50}, {id: "s6", name: "Gobi Manchurian", price: 80},
+            {id: "s7", name: "Gobi Chilli", price: 100}, {id: "s8", name: "Gobi - 65", price: 110},
+            {id: "s9", name: "Paneer Manchurian", price: 150}, {id: "s10", name: "Paneer Chilli", price: 150},
+            {id: "s11", name: "Paneer - 65", price: 130}, {id: "s12", name: "Paneer Pepper Dry", price: 140},
+            {id: "s13", name: "Paneer Pakoda", price: 150}, {id: "s14", name: "Paneer Satay", price: 150},
+            {id: "s15", name: "Veg Manchurian", price: 110}, {id: "s16", name: "Veg Chilli", price: 120},
+            {id: "s17", name: "Mushroom Manchurian", price: 150}, {id: "s18", name: "Mushroom Chilli", price: 150},
+            {id: "s19", name: "Mushroom Pepper Dry", price: 140}, {id: "s20", name: "Finger Chips", price: 80},
+            {id: "s21", name: "Harbara Kebab", price: 140}, {id: "s22", name: "Aloo Jeera", price: 100}
+        ],
+        "Veg Main Course": [
+            {id: "m1", name: "Dal Fry", price: 90}, {id: "m2", name: "Dal Tadka", price: 100}, {id: "m3", name: "Dal Kolhapuri", price: 100},
+            {id: "m4", name: "Dal Palak", price: 110}, {id: "m5", name: "Mix Veg", price: 120}, {id: "m6", name: "Veg Kolhapuri", price: 130},
+            {id: "m7", name: "Veg Hydrabadi", price: 140}, {id: "m8", name: "Veg Makhanwala", price: 140}, {id: "m9", name: "Veg Kadai", price: 150},
+            {id: "m10", name: "Veg Bhuna Masala", price: 150}, {id: "m11", name: "Veg Maratha", price: 160}, {id: "m12", name: "Veg Handi", price: 160},
+            {id: "m13", name: "Veg Malvani", price: 170}, {id: "m14", name: "Veg Diwani Handi", price: 200}, {id: "m15", name: "Palak Mutter", price: 120},
+            {id: "m16", name: "Aloo Mutter", price: 120}, {id: "m17", name: "Aloo Gobi", price: 120}, {id: "m18", name: "Green Peas Masala", price: 110},
+            {id: "m19", name: "Plain Palak", price: 100}, {id: "m20", name: "Akka Masoor", price: 100}, {id: "m21", name: "Chana Masala", price: 110},
+            {id: "m22", name: "Baingan Masala", price: 100}, {id: "m23", name: "Bhindi Masala", price: 100}, {id: "m24", name: "Capsicum Masala", price: 110},
+            {id: "m25", name: "Veg Jaipuri", price: 140}, {id: "m26", name: "Veg Patiala", price: 130}, {id: "m27", name: "Shev Bhaji", price: 130}
+        ],
+        "Paneer & Special": [
+            {id: "p1", name: "Palak Paneer", price: 140}, {id: "p2", name: "Paneer Masala", price: 140},
+            {id: "p3", name: "Paneer Shahi Kurma", price: 180}, {id: "p4", name: "Paneer Hydrabadi", price: 180},
+            {id: "p5", name: "Paneer Tikka Masala", price: 170}, {id: "p6", name: "Paneer Butter Masala", price: 170},
+            {id: "p7", name: "Paneer Kadai", price: 170}, {id: "p8", name: "Paneer Kurma (Sweet)", price: 170},
+            {id: "p9", name: "Paneer Pasanda", price: 180}, {id: "p10", name: "Paneer Basket", price: 190},
+            {id: "p11", name: "Mushroom Masala", price: 150}, {id: "p12", name: "Mushroom Kadai", price: 160},
+            {id: "p13", name: "Veg Kofta", price: 150}, {id: "p14", name: "Malai Kofta", price: 200}, {id: "p15", name: "Paneer Kofta", price: 180},
+            {id: "p16", name: "Kaju Masala", price: 190}, {id: "p17", name: "Kaju Paneer Masala", price: 220}, {id: "p18", name: "Kaju Kadai", price: 200},
+            {id: "p19", name: "Kaju Makhanwala", price: 200}, {id: "p20", name: "Kaju Kolhapuri", price: 200}, {id: "p21", name: "Kaju Kurma (Sweet)", price: 200}
+        ],
+        "Roti & Papad": [
+            {id: "r1", name: "Rosted Papad", price: 20}, {id: "r2", name: "Fry Papad", price: 25}, {id: "r3", name: "Masala Papad", price: 40},
+            {id: "r4", name: "Roti", price: 20}, {id: "r5", name: "Butter Roti", price: 25}, {id: "r6", name: "Naan", price: 40},
+            {id: "r7", name: "Butter Naan", price: 50}, {id: "r8", name: "Kulcha", price: 35}, {id: "r9", name: "Butter Kulcha", price: 40},
+            {id: "r10", name: "Parotta", price: 35}, {id: "r11", name: "Butter Parotta", price: 40}, {id: "r12", name: "Aloo Paratha", price: 80},
+            {id: "r13", name: "Paneer Paratha", price: 100}, {id: "r14", name: "Veg Paratha", price: 80}, {id: "r15", name: "Onion Paratha", price: 80},
+            {id: "r16", name: "Garlic Naan", price: 60}
+        ],
+        "Rice & Meals": [
+            {id: "rr1", name: "Plain Rice (Full)", price: 70}, {id: "rr2", name: "Jeera Rice (Full)", price: 100},
+            {id: "rr3", name: "Masala Rice (Full)", price: 110}, {id: "rr4", name: "Ghee Rice (Full)", price: 140},
+            {id: "rr5", name: "Curd Rice (Full)", price: 130}, {id: "rr6", name: "Veg Fried Rice (Full)", price: 120},
+            {id: "rr7", name: "Schezwan Fried Rice (Full)", price: 150}, {id: "rr8", name: "Veg Biryani (Full)", price: 160},
+            {id: "rr9", name: "Veg Noodles", price: 130}, {id: "rr10", name: "Dal Kichadi", price: 130},
+            {id: "rr11", name: "Meals", price: 90}, {id: "rr12", name: "Roti Meals", price: 100}
+        ]
+    };
+
+    const categoryImages = {
+        "Drinks & Breakfast": "https://img.freepik.com/premium-photo/instant-leftover-bread-medu-vada-served-with-chutney-hot-tea-indian-breakfast-snack-recipe_466689-89378.jpg",
+        "Soups & Starters": "https://www.indianhealthyrecipes.com/wp-content/uploads/2022/02/gobi-manchurian-cauliflower-manchurian.jpg",
+        "Veg Main Course": "https://cdn2.stylecraze.com/wp-content/uploads/2014/09/Mushroom-Curry.jpg",
+        "Paneer & Special": "https://tse1.mm.bing.net/th/id/OIP.NkQB3pu2-a7w0FZNaEv5xwHaFA?pid=Api&rs=1&c=1&qlt=95&w=170&h=115",
+        "Roti & Papad": "https://static.iwmbuzz.com/wp-content/uploads/2022/10/3-easy-and-delicious-masala-papad-recipes-to-make-at-home-2-920x518.jpg",
+        "Rice & Meals": "https://www.sharmispassions.com/wp-content/uploads/2014/11/SchezwanFriedRice5.jpg"
+    };
+
+    // --- ADMIN SECRET LOGIC ---
+    function checkAdmin() {
+        const pass = prompt("Enter Access Code:");
+        if (pass === "20106669") { openAdmin(); }
+        else { alert("Wrong Code."); }
+    }
+
+    function openAdmin() {
+        const panel = document.getElementById('admin-panel');
+        const list = document.getElementById('admin-controls-list');
+        list.innerHTML = "";
+        panel.style.display = 'block';
+
+        for(let cat in menu) {
+            list.innerHTML += `<h3 style="background:#eee; padding:5px; margin-top:20px;">${cat}</h3>`;
+            menu[cat].forEach(item => {
+                const isOff = disabledItems[item.id] === true;
+                list.innerHTML += `
+                    <div class="admin-item-row">
+                        <span>${item.name}</span>
+                        <button class="status-btn ${isOff ? 'btn-off' : 'btn-on'}" 
+                            onclick="toggleItem('${item.id}', this)">
+                            ${isOff ? 'OFF' : 'ON'}
+                        </button>
+                    </div>`;
+            });
+        }
+    }
+
+    function toggleItem(id, btn) {
+        if (disabledItems[id]) {
+            delete disabledItems[id];
+            btn.innerText = "ON"; btn.className = "status-btn btn-on";
+        } else {
+            disabledItems[id] = true;
+            btn.innerText = "OFF"; btn.className = "status-btn btn-off";
+        }
+        localStorage.setItem('vaibhav_disabled', JSON.stringify(disabledItems));
+        const currentCat = document.getElementById('current-category-name').innerText;
+        if(currentCat) renderItems(currentCat);
+    }
+
+    function closeAdmin() { document.getElementById('admin-panel').style.display = 'none'; }
+    // --------------------------
+
+    function openMenu() {
+        document.getElementById('hero-page').classList.add('hidden');
+        setTimeout(() => {
+            document.getElementById('hero-page').style.display = 'none';
+            document.getElementById('menu-page').style.display = 'block';
+            renderTabs();
+            switchCategory("Drinks & Breakfast", document.querySelector('.tab-btn'));
+        }, 600);
+    }
+
+    function renderTabs() {
+        const container = document.getElementById('tabs');
+        container.innerHTML = '';
+        Object.keys(menu).forEach((cat) => {
+            const btn = document.createElement('button');
+            btn.className = `tab-btn`;
+            btn.innerText = cat;
+            btn.onclick = () => switchCategory(cat, btn);
+            container.appendChild(btn);
+        });
+    }
+
+    function switchCategory(cat, btn) {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        if(btn) btn.classList.add('active');
+        document.getElementById('current-category-name').innerText = cat;
+        document.getElementById('category-image').src = categoryImages[cat];
+        renderItems(cat);
+    }
+
+    function renderItems(cat) {
+        const container = document.getElementById('menu-items-container');
+        container.innerHTML = '';
+        menu[cat].forEach(item => {
+            // Check if hidden by admin
+            if (disabledItems[item.id]) return;
+
+            const currentQty = cart[item.name] ? cart[item.name].qty : 0;
+            const div = document.createElement('div');
+            div.className = 'menu-item';
+            div.innerHTML = `
+                <div class="item-name">${item.name}</div>
+                <div class="price-align">₹${item.price}</div>
+                <div class="qty-box">
+                    <button class="qty-btn" onclick="update(this, '${item.name}', ${item.price}, -1)">-</button>
+                    <span class="qty-num" style="font-weight:bold; min-width:20px; text-align:center">${currentQty}</span>
+                    <button class="qty-btn" onclick="update(this, '${item.name}', ${item.price}, 1)">+</button>
+                </div>`;
+            container.appendChild(div);
+        });
+    }
+
+    function update(btnElement, name, price, delta) {
+        if(!cart[name]) cart[name] = {qty: 0, price: price};
+        cart[name].qty += delta;
+        if(cart[name].qty <= 0) {
+            cart[name].qty = 0;
+            delete cart[name];
+        }
+        const qtyDisplay = btnElement.parentElement.querySelector('.qty-num');
+        qtyDisplay.innerText = cart[name] ? cart[name].qty : 0;
+        calculateTotal();
+    }
+
+    function calculateTotal() {
+        let itemsSubtotal = 0; let cartHTML = ''; let activeCount = 0;
+        for (let key in cart) {
+            if (cart[key].qty > 0) {
+                activeCount++;
+                let itemTotal = cart[key].qty * cart[key].price;
+                itemsSubtotal += itemTotal;
+                cartHTML += `
+                    <div style="display:flex; justify-content:space-between; margin-bottom:8px; font-size: 0.95rem;">
+                        <span>${key} x ${cart[key].qty}</span>
+                        <span>₹${itemTotal}</span>
+                    </div>`;
+            }
+        }
+        
+        const popup = document.getElementById('cart-popup');
+        if (activeCount > 0) {
+            document.getElementById('cart-items-container').innerHTML = cartHTML;
+            document.getElementById('cart-grand-total').innerText = itemsSubtotal + CONVENIENCE_FEE + DELIVERY_CHARGE;
+            popup.classList.add('active');
+        } else {
+            popup.classList.remove('active');
+        }
+    }
+
+    function getLocation() {
+        const btn = document.getElementById('loc-btn');
+        if (navigator.geolocation) {
+            btn.innerText = "🛰️ Accessing GPS...";
+            navigator.geolocation.getCurrentPosition((pos) => {
+                userLocationURL = `https://www.google.com/maps?q=${pos.coords.latitude},${pos.coords.longitude}`;
+                btn.innerText = "✅ Location Shared";
+                btn.style.background = "#2e7d32";
+                document.getElementById('confirm-btn').style.display = 'block';
+            }, () => {
+                alert("GPS Access Denied.");
+                btn.innerText = "📍 Share Live Location (Required)";
+            }, {enableHighAccuracy: true});
+        }
+    }
+
+    async function checkoutOrder() {
+        const name = document.getElementById('cust-name').value.trim();
+        const phone = document.getElementById('cust-phone').value.trim();
+        if(!name || phone.length < 10) return alert("Fill Name & Mobile.");
+
+        const grandTotal = document.getElementById('cart-grand-total').innerText;
+        let orderSummary = "";
+        for (let k in cart) { if(cart[k].qty > 0) orderSummary += `${k}(x${cart[k].qty}), `; }
+
+        const payload = {
+            hotel: "Raghavendra Vaibhav",
+            customerName: name, phone: phone,
+            order: orderSummary.slice(0, -2),
+            total: "₹" + grandTotal,
+            location: userLocationURL
+        };
+
+        const btn = document.getElementById('confirm-btn');
+        btn.innerText = "Processing...";
+        btn.disabled = true;
+
+        try {
+            await fetch(SCRIPT_URL, { method: 'POST', mode: 'no-cors', body: JSON.stringify(payload) });
+            document.getElementById('success-screen').style.display = 'flex';
+        } catch (e) {
+            alert("Error. Try again.");
+            btn.disabled = false; btn.innerText = "Confirm Order";
+        }
+    }
+</script>
+</body>
+</html>
